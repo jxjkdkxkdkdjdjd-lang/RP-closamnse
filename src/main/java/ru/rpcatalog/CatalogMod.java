@@ -101,25 +101,6 @@ public class CatalogMod implements ClientModInitializer {
                 init();
             }).dimensions(leftX, topY + 32, 96, 24).build());
 
-            int gridX = x + 120;
-            int gridY = topY;
-            int cellW = 104;
-            int cellH = 104;
-            int gap = 7;
-            List<CatalogItem> shown = visibleItems();
-            for (int i = 0; i < shown.size(); i++) {
-                CatalogItem item = shown.get(i);
-                int col = i % 3;
-                int row = i / 3;
-                int bx = gridX + col * (cellW + gap);
-                int by = gridY + row * (cellH + gap);
-                addDrawableChild(ButtonWidget.builder(Text.literal(""), b -> {
-                    selectedKey = item.key();
-                    choices.setProperty(category, selectedKey);
-                    saveChoices();
-                }).dimensions(bx, by, cellW, cellH).build());
-            }
-
             int rightX = x + panelW - 122;
             addDrawableChild(ButtonWidget.builder(Text.literal("Сбросить"), b -> {
                 selectedKey = category.equals("Мечи") ? "tgk_diamond" : "tgk_totem";
@@ -129,6 +110,38 @@ public class CatalogMod implements ClientModInitializer {
 
             addDrawableChild(ButtonWidget.builder(Text.literal("Готово"), b -> close())
                 .dimensions(rightX, y + panelH - 32, 108, 20).build());
+        }
+
+        @Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            if (super.mouseClicked(mouseX, mouseY, button)) return true;
+            if (button != 0) return false;
+
+            int panelW = Math.min(width - 24, 650);
+            int panelH = Math.min(height - 24, 330);
+            int x = (width - panelW) / 2;
+            int y = (height - panelH) / 2;
+            int gridX = x + 120;
+            int gridY = y + 58;
+            int cellW = 104;
+            int cellH = 104;
+            int gap = 7;
+
+            List<CatalogItem> shown = visibleItems();
+            for (int i = 0; i < shown.size(); i++) {
+                int col = i % 3;
+                int row = i / 3;
+                int bx = gridX + col * (cellW + gap);
+                int by = gridY + row * (cellH + gap);
+                if (mouseX >= bx && mouseX < bx + cellW &&
+                    mouseY >= by && mouseY < by + cellH) {
+                    selectedKey = shown.get(i).key();
+                    choices.setProperty(category, selectedKey);
+                    saveChoices();
+                    return true;
+                }
+            }
+            return false;
         }
 
         @Override
